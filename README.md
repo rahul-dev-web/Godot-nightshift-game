@@ -18,7 +18,7 @@ Visual direction: wet asphalt, deep midnight blue, warm sodium-amber lamps, rest
 
 ## Current vertical slice
 
-- Procedural 3D street cross, side lanes, storefronts, apartments, street lamps, chai cart, parked vehicles, pedestrians and rain particles
+- Procedural 3D street cross, side lanes, storefronts, apartments, collidable streetlight poles, chai cart, parked vehicles, pedestrian placeholders and rain particles
 - First-person CharacterBody3D view with a simple scooter handlebar/dashboard cockpit
 - Main menu, in-shift HUD, route-choice, mystery event, garage and results UI
 - Desktop WASD/arrow movement, E interaction and G/Esc garage controls
