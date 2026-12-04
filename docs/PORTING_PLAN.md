@@ -21,7 +21,7 @@ The Unity repository `rahul-dev-web/night-shift-delivery` is the source-of-truth
 
 - Native Godot project and main scene.
 - Compatibility renderer for lower-end hardware.
-- Modular 3D street cross, side lanes, storefronts, apartment facades, chai cart, street lamps and rainy-night mood.
+- Modular 3D street cross, side lanes, storefronts, apartment facades, collidable chai cart, parked vehicles, streetlight poles and pedestrian placeholders, with rainy-night mood.
 - First-person CharacterBody3D camera at rider eye level, with a simple scooter handlebar/dashboard cockpit.
 - Mobile left joystick movement, right-side drag-to-look and interaction button; keyboard movement + E interaction.
 - Five delivery definitions, pickup/drop marker, safe-vs-shortcut decision, time penalty/bonus and shift completion.
