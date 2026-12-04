@@ -6,7 +6,7 @@ The Unity repository `rahul-dev-web/night-shift-delivery` is the source-of-truth
 
 | Unity source | Godot implementation |
 |---|---|
-| `PlayerController.cs` | `scripts/player_controller.gd` — CharacterBody3D movement and upgrade scaling |
+| `PlayerController.cs` | `scripts/player_controller.gd` — CharacterBody3D movement relative to facing direction, first-person look and upgrade scaling |
 | `DeliveryManager.cs` | `scripts/game_state.gd` — pickups, destinations, timers, routing, rewards |
 | `GameFlowController.cs` | `scripts/main.gd` + `scripts/game_state.gd` — mode transitions |
 | `EconomyManager.cs` | `scripts/save_manager.gd` — cash and upgrade purchases |
@@ -22,8 +22,8 @@ The Unity repository `rahul-dev-web/night-shift-delivery` is the source-of-truth
 - Native Godot project and main scene.
 - Compatibility renderer for lower-end hardware.
 - Modular 3D street cross, side lanes, storefronts, apartment facades, chai cart, street lamps and rainy-night mood.
-- Courier/scooter placeholder mesh, CharacterBody3D controls and follow camera.
-- Touch joystick + interaction button, keyboard movement + E interaction.
+- First-person CharacterBody3D camera at rider eye level, with a simple scooter handlebar/dashboard cockpit.
+- Mobile left joystick movement, right-side drag-to-look and interaction button; keyboard movement + E interaction.
 - Five delivery definitions, pickup/drop marker, safe-vs-shortcut decision, time penalty/bonus and shift completion.
 - Local profile: wallet, three upgrade levels, completed deliveries, current day, clue count and Old Lane unlock.
 - Menu, gameplay HUD, route choice, mystery event, garage and result screens.
@@ -58,7 +58,7 @@ Krea 3D generation was inspected at kickoff, but the connected workspace reporte
 ### Godot Editor checks (not yet run here)
 - [ ] Import project without parse/resource errors.
 - [ ] Start at main menu.
-- [ ] Start shift; move with WASD/arrows and on-screen joystick.
+- [ ] Start shift; move with WASD/arrows or the on-screen joystick; verify movement follows the first-person facing direction.
 - [ ] Pick up a parcel and choose safe/shortcut route.
 - [ ] Complete a delivery and verify reward/time bonus.
 - [ ] Trigger event during parcel transit; investigate clue.
@@ -69,7 +69,7 @@ Krea 3D generation was inspected at kickoff, but the connected workspace reporte
 
 ### Android checks
 - [ ] Export Android debug build.
-- [ ] Verify touch controls and landscape scaling.
+- [ ] Verify left joystick movement, right-side drag-to-look, interaction button and landscape scaling.
 - [ ] Check frame rate, rain density, light count and thermal behavior.
 - [ ] Verify save persistence after app restart.
 
