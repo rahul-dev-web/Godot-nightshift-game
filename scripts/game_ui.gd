@@ -33,6 +33,7 @@ func _build_base() -> void:
 
 	hud = Control.new()
 	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hud.mouse_filter = Control.MOUSE_FILTER_PASS
 	root.add_child(hud)
 
 	var top := PanelContainer.new()
@@ -76,6 +77,7 @@ func _build_base() -> void:
 	look_hint.position = Vector2(-430.0, -52.0)
 	look_hint.size = Vector2(230.0, 24.0)
 	look_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	look_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(look_hint)
 
 	toast_label = _label("", 18, Color(1.0, 0.78, 0.48))
