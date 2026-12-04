@@ -56,7 +56,7 @@ func _setup_ui() -> void:
 	game_ui = UIScript.new()
 	game_ui.name = "GameUI"
 	add_child(game_ui)
-	game_ui.start_requested.connect(game_state.start_shift)
+	game_ui.start_requested.connect(_on_start_requested)
 	game_ui.action_requested.connect(_on_action_requested)
 	game_ui.garage_requested.connect(game_state.open_garage)
 	game_ui.route_selected.connect(game_state.choose_route)
@@ -92,6 +92,12 @@ func _unhandled_input(event: InputEvent) -> void:
 				game_state.open_garage()
 			elif game_state.mode == "garage":
 				game_state.resume_from_garage()
+
+func _on_start_requested() -> void:
+	player.global_position = Vector3(0.0, 0.12, 15.0)
+	player.velocity = Vector3.ZERO
+	player.set_joystick(Vector2.ZERO)
+	game_state.start_shift()
 
 func _on_action_requested() -> void:
 	if game_state != null and player != null:

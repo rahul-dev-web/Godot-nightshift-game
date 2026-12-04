@@ -85,7 +85,7 @@ func _process(delta: float) -> void:
 
 	if package_picked_up and not event_seen_this_delivery:
 		event_clock += delta
-		if event_clock >= 11.0:
+		if event_clock >= 2.8:
 			_open_event()
 
 	if shift_remaining <= 0.0:
