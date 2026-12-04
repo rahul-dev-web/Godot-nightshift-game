@@ -207,7 +207,8 @@ func _build_traffic_and_people() -> void:
 	for i in range(4):
 		var x := -18.0 + float(i) * 11.0
 		_add_parked_vehicle(Vector3(x, 0.0, -8.4), Color(0.08 + float(i) * 0.025, 0.13, 0.17))
-	for pos in [Vector3(9.0, 0.0, 9.0), Vector3(-8.8, 0.0, -13.0), Vector3(20.0, 0.0, 5.0)]:
+	# Keep pedestrian placeholders on sidewalks, clear of the shop collision volumes.
+	for pos in [Vector3(8.2, 0.0, -4.7), Vector3(-8.2, 0.0, 4.7), Vector3(8.2, 0.0, 21.5)]:
 		_add_person(pos)
 
 func _add_parked_vehicle(at: Vector3, body_color: Color) -> void:
