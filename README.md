@@ -8,7 +8,7 @@ A native Godot rebuild of the original Unity *Night Shift Delivery* game.
 - **Unity reference:** `rahul-dev-web/night-shift-delivery` (preserved; do not modify during the port)
 - **Engine target:** Godot 4.7.2 stable
 - **Target:** Android landscape first, desktop keyboard for development
-- **Renderer:** Compatibility / OpenGL 3.3 for the existing low-end Intel graphics target
+- **Renderer:** Compatibility / OpenGL 3.3
 
 ## Game identity
 
@@ -16,25 +16,26 @@ A late-night courier rides through a compact Indian neighborhood from 10 PM to 4
 
 Visual direction: wet asphalt, deep midnight blue, warm sodium-amber lamps, restrained teal shop lighting, compact Indian storefronts, apartment facades and a suspicious old lane. This is a 3D rebuild, not a stretched 2D background.
 
-## Ported systems (target)
+## Current vertical slice
 
-- Main menu, shift flow, garage, settings and result screens
-- Scooter/courier movement, camera follow and mobile touch controls
-- Pickup/drop-off interaction and route selection
-- Five-delivery shift, delivery timers, time bonus and rewards
-- Persistent cash, upgrades and day progression
-- 10 PM–4 AM clock and night atmosphere
-- Rain, pedestrians, traffic and street lighting
-- Transit mystery encounters, clues and Old Lane unlock
+- Procedural 3D street cross, side lanes, storefronts, apartments, street lamps, chai cart, parked vehicles, pedestrians and rain particles
+- Courier/scooter placeholder mesh, CharacterBody3D movement and follow camera
+- Main menu, in-shift HUD, route-choice, mystery event, garage and results UI
+- Desktop WASD/arrow movement, E interaction and G/Esc garage controls
+- Mobile virtual joystick and action button
+- Five-delivery shift, timed pickups/drop-offs, safe vs shortcut decision and reward calculation
+- Local JSON save, wallet, three upgrade branches, day and clue counters
+- Three-clue Old Lane gate unlock
 
-**Source discrepancy to verify:** the Unity README's older Milestone F text says three deliveries, while the current Unity `DeliveryManager.cs` sets the active vertical-slice target to five. The Godot port follows the current runtime constant (five) until parity QA resolves this formally.
+**Important limitations:** the current 3D geometry and courier are procedural blockout assets, not final production-grade models. Settings, dynamic traffic/NPC movement, audio, full source-story parity and Android export are not complete. The first pass needs Godot Editor validation.
+
+**Source discrepancy:** the Unity README's older Milestone F text says three deliveries, while the current Unity `DeliveryManager.cs` uses a target of five. This slice follows the current runtime constant pending parity QA.
 
 ## Project structure
 
 ```
 project.godot
-scenes/
-  main.tscn
+scenes/main.tscn
 scripts/
   main.gd
   game_state.gd
@@ -43,22 +44,21 @@ scripts/
   game_ui.gd
   virtual_joystick.gd
   save_manager.gd
-docs/
-  PORTING_PLAN.md
+docs/PORTING_PLAN.md
 ```
 
-The first 3D neighborhood and gameplay props are generated from reusable Godot meshes/materials, so the project has no asset-pack or plugin dependency at startup. External GLB assets can replace these modular pieces later without rewriting gameplay systems.
+No addons or paid asset packs are required to open the first slice. External GLB assets can replace procedural meshes without rewriting gameplay systems.
 
 ## Open and run
 
-1. Install **Godot 4.7.2 stable** (standard build; no .NET version required).
+1. Install Godot 4.7.2 stable (standard build).
 2. Import this repository's `project.godot`.
-3. Press **F6/F5** or select `scenes/main.tscn`.
-4. Desktop: WASD / arrow keys to ride, E to interact, Esc to open Garage/Menu.
+3. Press F5 to run the project.
+4. Desktop: WASD / arrow keys to ride, E to interact, G or Esc to open Garage.
 5. Android: use the on-screen left joystick and right action button.
 
-## Validation status
+## Validation
 
-This repository was empty at kickoff. The first implementation batch bootstraps a project and a playable graybox-to-stylized 3D vertical slice. Godot Editor/Android runtime validation must be recorded separately; a successful GitHub write is not proof of a successful game build.
+GitHub repository writes and static source checks do not prove that the project parses or runs. Godot Editor import, gameplay, Android export and device performance remain open test gates.
 
-See [docs/PORTING_PLAN.md](docs/PORTING_PLAN.md) for architecture, Unity source mapping, test gates and batch history.
+See [docs/PORTING_PLAN.md](docs/PORTING_PLAN.md) for architecture, test gates and batch history.
