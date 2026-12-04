@@ -19,7 +19,7 @@ Visual direction: wet asphalt, deep midnight blue, warm sodium-amber lamps, rest
 ## Current vertical slice
 
 - Procedural 3D street cross, side lanes, storefronts, apartments, street lamps, chai cart, parked vehicles, pedestrians and rain particles
-- Courier/scooter placeholder mesh, CharacterBody3D movement and follow camera
+- First-person CharacterBody3D view with a simple scooter handlebar/dashboard cockpit
 - Main menu, in-shift HUD, route-choice, mystery event, garage and results UI
 - Desktop WASD/arrow movement, E interaction and G/Esc garage controls
 - Mobile virtual joystick and action button
@@ -55,7 +55,7 @@ No addons or paid asset packs are required to open the first slice. External GLB
 2. Import this repository's `project.godot`.
 3. Press F5 to run the project.
 4. Desktop: WASD / arrow keys to ride, E to interact, G or Esc to open Garage.
-5. Android: use the on-screen left joystick and right action button.
+5. Android: use the left joystick to move, drag the right side of the screen to look around, and tap INTERACT near a pickup/drop-off.
 
 ## Validation
 
