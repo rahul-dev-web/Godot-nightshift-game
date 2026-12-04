@@ -59,6 +59,7 @@ Krea 3D generation was inspected at kickoff, but the connected workspace reporte
 - [ ] Import project without parse/resource errors.
 - [ ] Start at main menu.
 - [ ] Start shift; move with WASD/arrows or the on-screen joystick; verify movement follows the first-person facing direction.
+- [ ] Verify parked cars, chai cart, streetlight poles and pedestrian placeholders block player movement without sealing the road.
 - [ ] Pick up a parcel and choose safe/shortcut route.
 - [ ] Complete a delivery and verify reward/time bonus.
 - [ ] Trigger event during parcel transit; investigate clue.
