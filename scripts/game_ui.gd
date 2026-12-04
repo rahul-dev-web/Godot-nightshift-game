@@ -71,6 +71,13 @@ func _build_base() -> void:
 	action_button.pressed.connect(func(): action_requested.emit())
 	hud.add_child(action_button)
 
+	var look_hint := _label("DRAG RIGHT SIDE TO LOOK", 12, Color(0.63, 0.75, 0.78))
+	look_hint.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	look_hint.position = Vector2(-430.0, -52.0)
+	look_hint.size = Vector2(230.0, 24.0)
+	look_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hud.add_child(look_hint)
+
 	toast_label = _label("", 18, Color(1.0, 0.78, 0.48))
 	toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	toast_label.set_anchors_preset(Control.PRESET_TOP_WIDE)
