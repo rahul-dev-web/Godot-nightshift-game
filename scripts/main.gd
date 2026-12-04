@@ -68,18 +68,60 @@ func _setup_ui() -> void:
 
 func _setup_camera() -> void:
 	camera = Camera3D.new()
-	camera.name = "FollowCamera"
+	camera.name = "FirstPersonCamera"
 	camera.current = true
-	camera.fov = 52.0
-	add_child(camera)
-	camera.global_position = player.global_position + Vector3(0.0, 13.5, 11.5)
-	camera.look_at(player.global_position + Vector3(0.0, 0.8, 0.0), Vector3.UP)
+	camera.fov = 82.0
+	camera.near = 0.05
+	camera.position = Vector3(0.0, 1.62, 0.08)
+	player.add_child(camera)
+	player.first_person_camera = camera
+	_build_first_person_cockpit()
 
-func _process(delta: float) -> void:
-	if camera != null and player != null:
-		var target := player.global_position + Vector3(0.0, 13.5, 11.5)
-		camera.global_position = camera.global_position.lerp(target, 1.0 - exp(-4.5 * delta))
-		camera.look_at(player.global_position + Vector3(0.0, 0.75, 0.0), Vector3.UP)
+func _build_first_person_cockpit() -> void:
+	var handlebar := MeshInstance3D.new()
+	var handle_mesh := CylinderMesh.new()
+	handle_mesh.top_radius = 0.035
+	handle_mesh.bottom_radius = 0.035
+	handle_mesh.height = 1.18
+	handlebar.mesh = handle_mesh
+	handlebar.position = Vector3(0.0, -0.43, -0.62)
+	handlebar.rotation.z = deg_to_rad(90.0)
+	handlebar.material_override = _cockpit_material(Color(0.035, 0.045, 0.052))
+	camera.add_child(handlebar)
+
+	for side in [-1.0, 1.0]:
+		var grip := MeshInstance3D.new()
+		var grip_mesh := BoxMesh.new()
+		grip_mesh.size = Vector3(0.22, 0.075, 0.13)
+		grip.mesh = grip_mesh
+		grip.position = Vector3(side * 0.53, -0.43, -0.62)
+		grip.material_override = _cockpit_material(Color(0.08, 0.09, 0.1))
+		camera.add_child(grip)
+
+	var dashboard := MeshInstance3D.new()
+	var dashboard_mesh := BoxMesh.new()
+	dashboard_mesh.size = Vector3(0.62, 0.17, 0.22)
+	dashboard.mesh = dashboard_mesh
+	dashboard.position = Vector3(0.0, -0.54, -0.54)
+	dashboard.material_override = _cockpit_material(Color(0.055, 0.085, 0.095))
+	camera.add_child(dashboard)
+
+	var display := MeshInstance3D.new()
+	var display_mesh := BoxMesh.new()
+	display_mesh.size = Vector3(0.24, 0.075, 0.014)
+	display.mesh = display_mesh
+	display.position = Vector3(0.0, -0.48, -0.66)
+	display.material_override = _cockpit_material(Color(0.09, 0.38, 0.35), true)
+	camera.add_child(display)
+
+func _cockpit_material(tint: Color, emissive: bool = false) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = tint
+	material.roughness = 0.68
+	if emissive:
+		material.emission_enabled = true
+		material.emission = tint * 0.35
+	return material
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
@@ -97,6 +139,7 @@ func _on_start_requested() -> void:
 	player.global_position = Vector3(0.0, 0.12, 15.0)
 	player.velocity = Vector3.ZERO
 	player.set_joystick(Vector2.ZERO)
+	player.reset_view()
 	game_state.start_shift()
 
 func _on_action_requested() -> void:
