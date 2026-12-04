@@ -134,36 +134,54 @@ func _build_street_props() -> void:
 	_add_box("Drain", Vector3(7.05, 0.17, 0.0), Vector3(0.18, 0.06, 82.0), Color(0.035, 0.04, 0.05))
 
 func _add_streetlight(at: Vector3) -> void:
+	var pole_body := StaticBody3D.new()
+	pole_body.name = "StreetlightCollision"
+	pole_body.position = at
+	var pole_collision := CollisionShape3D.new()
+	var pole_shape := CylinderShape3D.new()
+	pole_shape.radius = 0.16
+	pole_shape.height = 5.1
+	pole_collision.shape = pole_shape
+	pole_collision.position.y = 2.55
+	pole_body.add_child(pole_collision)
+	add_child(pole_body)
+
 	var pole := MeshInstance3D.new()
 	var pole_mesh := CylinderMesh.new()
 	pole_mesh.top_radius = 0.075
 	pole_mesh.bottom_radius = 0.12
 	pole_mesh.height = 5.1
 	pole.mesh = pole_mesh
-	pole.position = at + Vector3(0.0, 2.55, 0.0)
+	pole.position = Vector3(0.0, 2.55, 0.0)
 	pole.material_override = _mat(Color(0.075, 0.085, 0.095))
-	add_child(pole)
+	pole_body.add_child(pole)
 
 	var arm := MeshInstance3D.new()
 	var arm_mesh := BoxMesh.new()
 	arm_mesh.size = Vector3(1.15, 0.1, 0.13)
 	arm.mesh = arm_mesh
-	arm.position = at + Vector3(0.45, 4.95, 0.0)
+	arm.position = Vector3(0.45, 4.95, 0.0)
 	arm.material_override = pole.material_override
-	add_child(arm)
+	pole_body.add_child(arm)
 
 	var lamp := OmniLight3D.new()
-	lamp.position = at + Vector3(0.9, 4.6, 0.0)
+	lamp.position = Vector3(0.9, 4.6, 0.0)
 	lamp.light_color = warm_light
 	lamp.light_energy = 1.55
 	lamp.omni_range = 11.0
-	add_child(lamp)
-	_add_box("LampHousing", at + Vector3(0.9, 4.58, 0.0), Vector3(0.42, 0.13, 0.28), warm_light, true)
+	pole_body.add_child(lamp)
+	_add_box_to(pole_body, "LampHousing", Vector3(0.9, 4.58, 0.0), Vector3(0.42, 0.13, 0.28), warm_light, true)
 
 func _add_chai_cart(at: Vector3) -> void:
-	_add_box("ChaiCartBody", at + Vector3(0.0, 0.65, 0.0), Vector3(2.2, 1.25, 1.2), Color(0.28, 0.15, 0.09), true)
-	_add_box("ChaiCartCanopy", at + Vector3(0.0, 1.45, 0.0), Vector3(2.5, 0.18, 1.6), Color(0.58, 0.31, 0.12))
-	_add_box("ChaiLamp", at + Vector3(0.0, 1.7, 0.0), Vector3(0.22, 0.16, 0.22), warm_light, true)
+	var cart := StaticBody3D.new()
+	cart.name = "ChaiCartCollision"
+	cart.position = at
+	_add_building_collision(cart, Vector3(2.2, 1.25, 1.2), Vector3(0.0, 0.65, 0.0))
+	_add_building_collision(cart, Vector3(2.5, 0.18, 1.6), Vector3(0.0, 1.45, 0.0))
+	add_child(cart)
+	_add_box_to(cart, "ChaiCartBody", Vector3(0.0, 0.65, 0.0), Vector3(2.2, 1.25, 1.2), Color(0.28, 0.15, 0.09), true)
+	_add_box_to(cart, "ChaiCartCanopy", Vector3(0.0, 1.45, 0.0), Vector3(2.5, 0.18, 1.6), Color(0.58, 0.31, 0.12))
+	_add_box_to(cart, "ChaiLamp", Vector3(0.0, 1.7, 0.0), Vector3(0.22, 0.16, 0.22), warm_light, true)
 
 func _build_old_lane() -> void:
 	_add_box("OldLaneRoad", Vector3(-19.0, -0.02, 24.0), Vector3(5.5, 0.13, 30.0), Color(0.035, 0.043, 0.05))
@@ -188,14 +206,33 @@ func _build_old_lane() -> void:
 func _build_traffic_and_people() -> void:
 	for i in range(4):
 		var x := -18.0 + float(i) * 11.0
-		_add_box("ParkedCar", Vector3(x, 0.55, -8.4), Vector3(2.0, 1.0, 4.0), Color(0.08 + float(i) * 0.025, 0.13, 0.17), true)
-		_add_box("CarGlass", Vector3(x, 1.05, -8.4), Vector3(1.55, 0.42, 2.2), Color(0.035, 0.08, 0.1), true)
+		_add_parked_vehicle(Vector3(x, 0.0, -8.4), Color(0.08 + float(i) * 0.025, 0.13, 0.17))
 	for pos in [Vector3(9.0, 0.0, 9.0), Vector3(-8.8, 0.0, -13.0), Vector3(20.0, 0.0, 5.0)]:
 		_add_person(pos)
 
+func _add_parked_vehicle(at: Vector3, body_color: Color) -> void:
+	var vehicle := StaticBody3D.new()
+	vehicle.name = "ParkedCarCollision"
+	vehicle.position = at
+	_add_building_collision(vehicle, Vector3(2.0, 1.0, 4.0), Vector3(0.0, 0.55, 0.0))
+	add_child(vehicle)
+	_add_box_to(vehicle, "ParkedCar", Vector3(0.0, 0.55, 0.0), Vector3(2.0, 1.0, 4.0), body_color, true)
+	_add_box_to(vehicle, "CarGlass", Vector3(0.0, 1.05, 0.0), Vector3(1.55, 0.42, 2.2), Color(0.035, 0.08, 0.1), true)
+
 func _add_person(at: Vector3) -> void:
-	_add_box("PedestrianBody", at + Vector3(0.0, 0.92, 0.0), Vector3(0.46, 1.0, 0.3), Color(0.14, 0.29, 0.3), true)
-	_add_box("PedestrianHead", at + Vector3(0.0, 1.62, 0.0), Vector3(0.36, 0.36, 0.36), Color(0.53, 0.34, 0.23))
+	var pedestrian := StaticBody3D.new()
+	pedestrian.name = "PedestrianCollision"
+	pedestrian.position = at
+	var shape_node := CollisionShape3D.new()
+	var shape := CapsuleShape3D.new()
+	shape.radius = 0.25
+	shape.height = 1.85
+	shape_node.shape = shape
+	shape_node.position.y = 0.93
+	pedestrian.add_child(shape_node)
+	add_child(pedestrian)
+	_add_box_to(pedestrian, "PedestrianBody", Vector3(0.0, 0.92, 0.0), Vector3(0.46, 1.0, 0.3), Color(0.14, 0.29, 0.3), true)
+	_add_box_to(pedestrian, "PedestrianHead", Vector3(0.0, 1.62, 0.0), Vector3(0.36, 0.36, 0.36), Color(0.53, 0.34, 0.23))
 
 func _build_rain() -> void:
 	var rain := GPUParticles3D.new()
