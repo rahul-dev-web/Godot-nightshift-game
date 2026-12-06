@@ -140,6 +140,9 @@ func _build_room() -> void:
 	# Room perimeter collision; front stays open.
 	# Invisible front threshold keeps the player inside while the room remains visually open.
 	_box("FrontBoundary", Vector3(0, 1.0, 2.08), Vector3(5.0, 2.0, 0.12), Color.TRANSPARENT, true, 1.0, 0.0, true)
+	var front_boundary := get_node_or_null("FrontBoundary") as StaticBody3D
+	if front_boundary:
+		front_boundary.collision_layer = 2
 
 func _build_player() -> void:
 	player = PlayerController.new()
@@ -173,6 +176,7 @@ func _build_mirror() -> void:
 	mirror_camera.position = Vector3(-2.75, 1.55, 0.1)
 	mirror_camera.fov = 48.0
 	mirror_camera.cull_mask = 2
+	mirror_camera.current = true
 	mirror_viewport.add_child(mirror_camera)
 	var mirror_mesh := MeshInstance3D.new()
 	mirror_mesh.name = "FullLengthMirror"
