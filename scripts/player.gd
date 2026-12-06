@@ -17,6 +17,7 @@ func _ready() -> void:
 	start_y = 0.0
 	floor_snap_length = 0.25
 	motion_mode = CharacterBody3D.MOTION_MODE_GROUNDED
+	collision_mask = 3
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = 0.34
 	capsule.height = 1.72
