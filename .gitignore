@@ -1,8 +1,0 @@
-.godot/
-.import/
-.export/
-.mono/
-build/
-dist/
-*.tmp
-.DS_Store
