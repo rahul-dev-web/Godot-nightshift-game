@@ -140,7 +140,7 @@ func _add_sphere_part(label: String, pos: Vector3, dimensions: Vector3, mat: Mat
 	visual_root.add_child(node)
 	return node
 
-func _add_capsule_part(label: String, pos: Vector3, radius: float, height: float, mat: Material) -> void:
+func _add_capsule_part(label: String, pos: Vector3, radius: float, height: float, mat: Material) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
 	node.name = label
 	var mesh := CapsuleMesh.new()
@@ -150,3 +150,4 @@ func _add_capsule_part(label: String, pos: Vector3, radius: float, height: float
 	node.position = pos
 	node.material_override = mat
 	visual_root.add_child(node)
+	return node
