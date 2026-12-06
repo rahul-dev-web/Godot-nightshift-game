@@ -3,15 +3,28 @@
 Godot 4 mobile-first 3D prototype.
 
 ## Current milestone
-- One compact night-time bedroom / staging room.
-- Third-person player movement.
-- Keyboard WASD / arrow keys and on-screen mobile joystick.
-- Warm tungsten interior lighting with cool night window fill.
-- Character model is loaded from `assets/boy_delivery_worker.glb` when the generated asset is integrated; a temporary in-engine visual is used until then.
+- Compact night-time bedroom / delivery staging room.
+- GTA-style third-person over-the-shoulder follow camera (not first person).
+- Camera orbit: drag the right side of the screen on mobile; hold right mouse button and drag on desktop.
+- Camera-relative movement; the camera boom raycasts against room geometry.
+- On-screen mobile joystick and keyboard WASD / arrow controls.
+- Live character-only mirror viewport on the left wall.
+- Warm tungsten practical lighting, cool night fill and filmic tone mapping.
+
+## High-quality boy character
+Thrixel generated and rigged the delivery worker:
+- Original generated mesh: 491,252 triangles / 163 mesh parts.
+- Optimized mesh: 180,000 triangles / 146 mesh parts.
+- Mixamo-compatible humanoid rig.
+- Full-quality GLB with 2K textures: [Download boy_delivery_worker_rigged_2k.glb](https://api.thrixel.com/api/v1/5d4e8e00-c330-4568-a8e2-5ffb1ce77f02/download?format=glb&quality=full&texture_size=2048) (about 41 MB).
+
+Place the downloaded file at `assets/boy_delivery_worker.glb`. The player script loads it automatically. Until the asset is copied into that path, the in-engine character blockout remains as fallback.
 
 ## Run
 Open this folder in Godot 4 and run `scenes/main.tscn`.
 
 ## Controls
-- WASD / Arrow keys
-- Touch joystick at lower-left on mobile
+- WASD / Arrow keys: move
+- Mobile joystick: move
+- Drag right side of screen: orbit camera
+- Desktop: hold right mouse button and drag to orbit camera
