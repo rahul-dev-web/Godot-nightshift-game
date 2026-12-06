@@ -67,7 +67,7 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 	if move_dir.length() > 0.08:
-		var target_yaw := atan2(-move_dir.x, -move_dir.z)
+		var target_yaw := atan2(-move_dir.x, -move_dir.z) + PI
 		visual_root.rotation.y = lerp_angle(visual_root.rotation.y, target_yaw, 1.0 - exp(-12.0 * delta))
 		walk_phase += delta * 9.0
 		visual_root.position.y = sin(walk_phase * 2.0) * 0.025
