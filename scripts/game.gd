@@ -5,7 +5,11 @@ const MobileJoystick = preload("res://scripts/mobile_joystick.gd")
 
 var player: CharacterBody3D
 var camera: Camera3D
-var camera_target := Vector3(0, 1.25, 0)
+var camera_pivot: Node3D
+var camera_yaw := 0.0
+var camera_pitch := -0.04
+var mirror_viewport: SubViewport
+var mirror_camera: Camera3D
 
 func _ready() -> void:
 	_build_environment()
@@ -14,11 +18,26 @@ func _ready() -> void:
 	_build_hud()
 
 func _process(delta: float) -> void:
-	if player == null or camera == null:
+	if player == null or camera == null or camera_pivot == null:
 		return
-	var desired := player.global_position + Vector3(0.0, 2.8, 5.2)
-	camera.global_position = camera.global_position.lerp(desired, 1.0 - exp(-5.0 * delta))
-	camera.look_at(player.global_position + Vector3(0, 1.05, 0), Vector3.UP)
+	var target := player.global_position + Vector3(0.0, 1.35, 0.0)
+	camera_pivot.global_position = camera_pivot.global_position.lerp(target, 1.0 - exp(-9.0 * delta))
+	camera_pivot.rotation.y = camera_yaw
+	camera_pivot.rotation.x = camera_pitch
+	player.camera_yaw = camera_yaw
+	if mirror_camera:
+		mirror_camera.look_at(player.global_position + Vector3(0.0, 0.95, 0.0), Vector3.UP)
+
+func _unhandled_input(event: InputEvent) -> void:
+	# Right-side touch drag or right mouse drag rotates the over-the-shoulder camera.
+	if event is InputEventScreenDrag:
+		var width := get_viewport().get_visible_rect().size.x
+		if event.position.x > width * 0.32:
+			camera_yaw -= event.relative.x * 0.006
+			camera_pitch = clamp(camera_pitch - event.relative.y * 0.004, deg_to_rad(-18.0), deg_to_rad(32.0))
+	elif event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
+		camera_yaw -= event.relative.x * 0.004
+		camera_pitch = clamp(camera_pitch - event.relative.y * 0.003, deg_to_rad(-18.0), deg_to_rad(32.0))
 
 func _build_environment() -> void:
 	var world := WorldEnvironment.new()
@@ -121,13 +140,52 @@ func _build_player() -> void:
 	player.name = "BoyCharacter"
 	player.position = Vector3(0.0, 0.05, 0.65)
 	add_child(player)
+	camera_pivot = Node3D.new()
+	camera_pivot.name = "OverShoulderCameraPivot"
+	camera_pivot.position = player.position + Vector3(0.0, 1.35, 0.0)
+	add_child(camera_pivot)
 	camera = Camera3D.new()
-	camera.name = "ThirdPersonCamera"
+	camera.name = "GTAStyleFollowCamera"
 	camera.current = true
-	camera.fov = 58.0
-	camera.position = Vector3(0, 2.8, 5.2)
-	add_child(camera)
-	camera.look_at(player.global_position + Vector3(0, 1.05, 0), Vector3.UP)
+	camera.fov = 62.0
+	camera.position = Vector3(0.55, 0.22, 4.25)
+	camera.rotation = Vector3(-0.035, 0.13, 0.0)
+	camera_pivot.add_child(camera)
+	_build_mirror()
+
+
+func _build_mirror() -> void:
+	# A real-time character-only SubViewport reflection, avoiding recursive room rendering.
+	mirror_viewport = SubViewport.new()
+	mirror_viewport.name = "MirrorReflectionViewport"
+	mirror_viewport.size = Vector2i(512, 768)
+	mirror_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	mirror_viewport.world_3d = get_viewport().world_3d
+	add_child(mirror_viewport)
+	mirror_camera = Camera3D.new()
+	mirror_camera.name = "MirrorReflectionCamera"
+	mirror_camera.position = Vector3(1.15, 1.55, -2.25)
+	mirror_camera.fov = 48.0
+	mirror_camera.cull_mask = 2
+	mirror_viewport.add_child(mirror_camera)
+	var mirror_mesh := MeshInstance3D.new()
+	mirror_mesh.name = "FullLengthMirror"
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.92, 1.62)
+	mirror_mesh.mesh = quad
+	mirror_mesh.position = Vector3(1.15, 1.55, -1.945)
+	var mirror_mat := StandardMaterial3D.new()
+	mirror_mat.albedo_texture = mirror_viewport.get_texture()
+	mirror_mat.roughness = 0.08
+	mirror_mat.metallic = 0.65
+	mirror_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mirror_mesh.material_override = mirror_mat
+	add_child(mirror_mesh)
+	# Brushed-metal frame around the mirror.
+	_box("MirrorFrameTop", Vector3(1.15, 2.39, -1.93), Vector3(1.02, 0.055, 0.055), Color("#8a8e91"), false, 0.28, 0.82)
+	_box("MirrorFrameBottom", Vector3(1.15, 0.71, -1.93), Vector3(1.02, 0.055, 0.055), Color("#8a8e91"), false, 0.28, 0.82)
+	_box("MirrorFrameLeft", Vector3(0.64, 1.55, -1.93), Vector3(0.055, 1.72, 0.055), Color("#8a8e91"), false, 0.28, 0.82)
+	_box("MirrorFrameRight", Vector3(1.66, 1.55, -1.93), Vector3(0.055, 1.72, 0.055), Color("#8a8e91"), false, 0.28, 0.82)
 
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
