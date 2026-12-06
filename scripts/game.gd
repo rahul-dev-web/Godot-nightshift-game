@@ -113,10 +113,8 @@ func _build_room() -> void:
 	_box("CeilingFixture", Vector3(0, 2.73, 0.3), Vector3(0.55, 0.045, 0.28), Color("#f2d9b2"), false, 0.35, 0.3)
 
 	# Room perimeter collision; front stays open.
-	_box("BackWallCollision", Vector3(0, 1.4, -2.05), Vector3(5.2, 2.8, 0.16), Color.TRANSPARENT, true, 1.0, 0.0, true)
-	_box("LeftWallCollision", Vector3(-2.55, 1.4, 0), Vector3(0.16, 2.8, 4.2), Color.TRANSPARENT, true, 1.0, 0.0, true)
-	_box("RightWallCollision", Vector3(2.55, 1.4, 0), Vector3(0.16, 2.8, 4.2), Color.TRANSPARENT, true, 1.0, 0.0, true)
-	_box("RoomFloorCollision", Vector3(0, -0.16, 0), Vector3(5.2, 0.2, 4.2), Color.TRANSPARENT, true, 1.0, 0.0, true)
+	# Invisible front threshold keeps the player inside while the room remains visually open.
+	_box("FrontBoundary", Vector3(0, 1.0, 2.08), Vector3(5.0, 2.0, 0.12), Color.TRANSPARENT, true, 1.0, 0.0, true)
 
 func _build_player() -> void:
 	player = PlayerController.new()
@@ -149,8 +147,8 @@ func _build_hud() -> void:
 	layer.add_child(hint)
 	var joystick := MobileJoystick.new()
 	joystick.name = "MobileJoystick"
-	joystick.position = Vector2(30, -210)
 	joystick.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	joystick.position = Vector2(30, -210)
 	joystick.custom_minimum_size = Vector2(170, 170)
 	layer.add_child(joystick)
 	player.joystick = joystick
