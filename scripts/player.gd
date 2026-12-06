@@ -6,6 +6,7 @@ const DECELERATION := 18.0
 const GRAVITY := 18.0
 
 var joystick: Control
+var camera_yaw := 0.0
 var visual_root: Node3D
 var character_visual: Node3D
 var walk_phase := 0.0
@@ -32,9 +33,11 @@ func _ready() -> void:
 		character_visual = model_scene.instantiate()
 		character_visual.name = "BoyModel"
 		visual_root.add_child(character_visual)
-		# Imported character is normalised to 1.75 m by the asset pipeline.
+		# The mirror camera renders only the character's dedicated visual layer.
+		_set_visual_layer(character_visual)
 	else:
 		_build_temporary_visual()
+	_set_visual_layer(visual_root)
 
 func _physics_process(delta: float) -> void:
 	var input_dir := Vector2(
@@ -47,8 +50,8 @@ func _physics_process(delta: float) -> void:
 			input_dir = touch_dir
 	input_dir = input_dir.limit_length(1.0)
 
-	var forward := -global_transform.basis.z
-	var right := global_transform.basis.x
+	var forward := Vector3(-sin(camera_yaw), 0.0, -cos(camera_yaw))
+	var right := Vector3(cos(camera_yaw), 0.0, -sin(camera_yaw))
 	var move_dir := (right * input_dir.x + forward * -input_dir.y)
 	move_dir.y = 0.0
 	move_dir = move_dir.normalized()
@@ -151,3 +154,9 @@ func _add_capsule_part(label: String, pos: Vector3, radius: float, height: float
 	node.material_override = mat
 	visual_root.add_child(node)
 	return node
+
+func _set_visual_layer(node: Node) -> void:
+	if node is VisualInstance3D:
+		node.layers = 2
+	for child in node.get_children():
+		_set_visual_layer(child)
