@@ -25,6 +25,12 @@ func _process(delta: float) -> void:
 	camera_pivot.rotation.y = camera_yaw
 	camera_pivot.rotation.x = camera_pitch
 	player.camera_yaw = camera_yaw
+	# Raycast the camera boom against room geometry so it never cuts through walls.
+	var target_point := camera_pivot.global_position + Vector3(0.0, 0.18, 0.0)
+	var desired_camera := camera_pivot.global_transform * Vector3(0.55, 0.22, 4.25)
+	var query := PhysicsRayQueryParameters3D.create(target_point, desired_camera, 1, [player.get_rid()])
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	camera.global_position = hit.position + hit.normal * 0.16 if not hit.is_empty() else desired_camera
 	if mirror_camera:
 		mirror_camera.look_at(player.global_position + Vector3(0.0, 0.95, 0.0), Vector3.UP)
 
@@ -164,7 +170,7 @@ func _build_mirror() -> void:
 	add_child(mirror_viewport)
 	mirror_camera = Camera3D.new()
 	mirror_camera.name = "MirrorReflectionCamera"
-	mirror_camera.position = Vector3(1.15, 1.55, -2.25)
+	mirror_camera.position = Vector3(-2.75, 1.55, 0.1)
 	mirror_camera.fov = 48.0
 	mirror_camera.cull_mask = 2
 	mirror_viewport.add_child(mirror_camera)
@@ -173,7 +179,8 @@ func _build_mirror() -> void:
 	var quad := QuadMesh.new()
 	quad.size = Vector2(0.92, 1.62)
 	mirror_mesh.mesh = quad
-	mirror_mesh.position = Vector3(1.15, 1.55, -1.945)
+	mirror_mesh.position = Vector3(-2.465, 1.55, 0.1)
+	mirror_mesh.rotation.y = PI * 0.5
 	var mirror_mat := StandardMaterial3D.new()
 	mirror_mat.albedo_texture = mirror_viewport.get_texture()
 	mirror_mat.roughness = 0.08
@@ -182,10 +189,10 @@ func _build_mirror() -> void:
 	mirror_mesh.material_override = mirror_mat
 	add_child(mirror_mesh)
 	# Brushed-metal frame around the mirror.
-	_box("MirrorFrameTop", Vector3(1.15, 2.39, -1.93), Vector3(1.02, 0.055, 0.055), Color("#8a8e91"), false, 0.28, 0.82)
-	_box("MirrorFrameBottom", Vector3(1.15, 0.71, -1.93), Vector3(1.02, 0.055, 0.055), Color("#8a8e91"), false, 0.28, 0.82)
-	_box("MirrorFrameLeft", Vector3(0.64, 1.55, -1.93), Vector3(0.055, 1.72, 0.055), Color("#8a8e91"), false, 0.28, 0.82)
-	_box("MirrorFrameRight", Vector3(1.66, 1.55, -1.93), Vector3(0.055, 1.72, 0.055), Color("#8a8e91"), false, 0.28, 0.82)
+	_box("MirrorFrameTop", Vector3(-2.44, 2.39, 0.1), Vector3(0.055, 0.055, 1.02), Color("#8a8e91"), false, 0.28, 0.82)
+	_box("MirrorFrameBottom", Vector3(-2.44, 0.71, 0.1), Vector3(0.055, 0.055, 1.02), Color("#8a8e91"), false, 0.28, 0.82)
+	_box("MirrorFrameLeft", Vector3(-2.44, 1.55, -0.41), Vector3(0.055, 1.72, 0.055), Color("#8a8e91"), false, 0.28, 0.82)
+	_box("MirrorFrameRight", Vector3(-2.44, 1.55, 0.61), Vector3(0.055, 1.72, 0.055), Color("#8a8e91"), false, 0.28, 0.82)
 
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
@@ -198,7 +205,7 @@ func _build_hud() -> void:
 	title.add_theme_color_override("font_color", Color("#e8d6b9"))
 	layer.add_child(title)
 	var hint := Label.new()
-	hint.text = "WASD / ARROWS TO MOVE"
+	hint.text = "WASD / ARROWS MOVE  •  DRAG RIGHT SIDE TO ROTATE CAMERA"
 	hint.position = Vector2(30, 50)
 	hint.add_theme_font_size_override("font_size", 12)
 	hint.add_theme_color_override("font_color", Color("#9aa9b5"))
