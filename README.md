@@ -16,7 +16,7 @@ Thrixel generated and rigged the delivery worker:
 - Original generated mesh: 491,252 triangles / 163 mesh parts.
 - Optimized mesh: 180,000 triangles / 146 mesh parts.
 - Mixamo-compatible humanoid rig.
-- Full-quality GLB with 2K textures: [Download boy_delivery_worker_rigged_2k.glb](https://api.thrixel.com/api/v1/5d4e8e00-c330-4568-a8e2-5ffb1ce77f02/download?format=glb&quality=full&texture_size=2048) (about 41 MB).
+- Full-quality GLB with 2K textures: [Download boy_delivery_worker_rigged_2k.glb](https://api.thrixel.com/api/v1/7aa6f1e1-f021-4fd7-b773-a6b3ab0f7aee/download?format=glb&quality=full&texture_size=2048) (about 19 MB).
 
 Place the downloaded file at `assets/boy_delivery_worker.glb`. The player script loads it automatically. Until the asset is copied into that path, the in-engine character blockout remains as fallback.
 
