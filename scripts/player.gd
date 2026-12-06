@@ -72,19 +72,73 @@ func _physics_process(delta: float) -> void:
 		visual_root.position.y = move_toward(visual_root.position.y, 0.0, delta * 0.12)
 
 func _build_temporary_visual() -> void:
-	var body_mat := StandardMaterial3D.new()
-	body_mat.albedo_color = Color("#263b4a")
-	body_mat.roughness = 0.82
-	var skin_mat := StandardMaterial3D.new()
-	skin_mat.albedo_color = Color("#a96f50")
-	var hair_mat := StandardMaterial3D.new()
-	hair_mat.albedo_color = Color("#171b20")
-	_add_capsule_part("Body", Vector3(0, 1.05, 0), 0.31, 0.62, body_mat)
-	_add_capsule_part("Head", Vector3(0, 1.78, 0), 0.19, 0.22, skin_mat)
-	_add_capsule_part("Hair", Vector3(0, 1.91, -0.015), 0.19, 0.10, hair_mat)
+	var jacket := _material(Color("#263b4a"), 0.78)
+	var jacket_trim := _material(Color("#d2b57f"), 0.48, 0.25)
+	var shirt := _material(Color("#48564f"), 0.92)
+	var skin := _material(Color("#a96f50"), 0.88)
+	var hair := _material(Color("#171b20"), 0.94)
+	var trousers := _material(Color("#242b31"), 0.9)
+	var shoes := _material(Color("#11161b"), 0.62)
+	var sole := _material(Color("#77716a"), 0.86)
+	var eye := _material(Color("#17191b"), 0.45)
+
+	# Layered clothing silhouette and natural human proportions.
+	_add_capsule_part("Trousers", Vector3(0, 0.73, 0), 0.27, 0.58, trousers)
+	_add_capsule_part("JacketTorso", Vector3(0, 1.19, 0), 0.32, 0.69, jacket)
+	_add_capsule_part("InnerShirt", Vector3(0, 1.2, -0.018), 0.22, 0.62, shirt)
+	_add_box_part("JacketZip", Vector3(0, 1.2, -0.305), Vector3(0.018, 0.47, 0.012), jacket_trim)
+	_add_box_part("JacketHem", Vector3(0, 0.91, 0), Vector3(0.52, 0.055, 0.34), jacket)
+	_add_capsule_part("Neck", Vector3(0, 1.62, 0), 0.09, 0.16, skin)
+	_add_capsule_part("Head", Vector3(0, 1.77, 0), 0.185, 0.25, skin)
+	_add_sphere_part("HairCap", Vector3(0, 1.89, 0.005), Vector3(0.19, 0.105, 0.19), hair)
+	_add_sphere_part("HairBack", Vector3(0, 1.79, 0.105), Vector3(0.17, 0.16, 0.105), hair)
+	_add_sphere_part("LeftEye", Vector3(-0.065, 1.79, -0.174), Vector3(0.018, 0.022, 0.012), eye)
+	_add_sphere_part("RightEye", Vector3(0.065, 1.79, -0.174), Vector3(0.018, 0.022, 0.012), eye)
+
+	# Separate shoulder / upper-arm / forearm shapes make the pose readable.
 	for side in [-1.0, 1.0]:
-		_add_capsule_part("Leg", Vector3(side * 0.13, 0.47, 0), 0.105, 0.43, body_mat)
-		_add_capsule_part("Arm", Vector3(side * 0.39, 1.08, 0), 0.09, 0.42, body_mat)
+		var upper := _add_capsule_part("UpperArm", Vector3(side * 0.34, 1.31, 0), 0.105, 0.43, jacket)
+		upper.rotation.z = -side * 0.42
+		var lower := _add_capsule_part("Forearm", Vector3(side * 0.46, 1.03, -0.005), 0.085, 0.39, jacket)
+		lower.rotation.z = -side * 0.14
+		_add_sphere_part("Hand", Vector3(side * 0.49, 0.82, -0.01), Vector3(0.075, 0.09, 0.065), skin)
+		_add_box_part("ReflectiveCuff", Vector3(side * 0.47, 0.91, 0), Vector3(0.13, 0.035, 0.17), jacket_trim)
+		var leg := _add_capsule_part("LowerLeg", Vector3(side * 0.135, 0.39, 0), 0.105, 0.48, trousers)
+		leg.rotation.z = side * 0.025
+		_add_box_part("Sneaker", Vector3(side * 0.135, 0.12, -0.075), Vector3(0.23, 0.17, 0.38), shoes)
+		_add_box_part("SneakerSole", Vector3(side * 0.135, 0.045, -0.075), Vector3(0.235, 0.045, 0.39), sole)
+		_add_box_part("ShoulderPiping", Vector3(side * 0.31, 1.48, -0.01), Vector3(0.07, 0.025, 0.28), jacket_trim)
+
+func _material(color: Color, roughness: float, metallic := 0.0) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.roughness = roughness
+	mat.metallic = metallic
+	return mat
+
+func _add_box_part(label: String, pos: Vector3, dimensions: Vector3, mat: Material) -> MeshInstance3D:
+	var node := MeshInstance3D.new()
+	node.name = label
+	var mesh := BoxMesh.new()
+	mesh.size = dimensions
+	node.mesh = mesh
+	node.position = pos
+	node.material_override = mat
+	visual_root.add_child(node)
+	return node
+
+func _add_sphere_part(label: String, pos: Vector3, dimensions: Vector3, mat: Material) -> MeshInstance3D:
+	var node := MeshInstance3D.new()
+	node.name = label
+	var mesh := SphereMesh.new()
+	mesh.radius = 0.5
+	mesh.height = 1.0
+	node.mesh = mesh
+	node.position = pos
+	node.scale = dimensions
+	node.material_override = mat
+	visual_root.add_child(node)
+	return node
 
 func _add_capsule_part(label: String, pos: Vector3, radius: float, height: float, mat: Material) -> void:
 	var node := MeshInstance3D.new()
