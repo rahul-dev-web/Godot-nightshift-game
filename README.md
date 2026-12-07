@@ -4,21 +4,23 @@ Godot 4 mobile-first 3D prototype.
 
 ## Current milestone
 - Compact night-time bedroom / delivery staging room.
-- GTA-style third-person over-the-shoulder follow camera (not first person).
+- GTA-style third-person over-the-shoulder follow camera.
 - Camera orbit: drag the right side of the screen on mobile; hold right mouse button and drag on desktop.
-- Camera-relative movement; the camera boom raycasts against room geometry.
+- Camera-relative movement and a collision-aware camera boom.
 - On-screen mobile joystick and keyboard WASD / arrow controls.
 - Live character-only mirror viewport on the left wall.
 - Warm tungsten practical lighting, cool night fill and filmic tone mapping.
 
-## High-quality boy character
-Thrixel generated and rigged the delivery worker:
-- Original generated mesh: 491,252 triangles / 163 mesh parts.
-- Optimized mesh: 180,000 triangles / 146 mesh parts.
-- Mixamo-compatible humanoid rig.
-- Full-quality GLB with 2K textures: [Download boy_delivery_worker_rigged_2k.glb](https://api.thrixel.com/api/v1/7aa6f1e1-f021-4fd7-b773-a6b3ab0f7aee/download?format=glb&quality=full&texture_size=2048) (about 19 MB).
+## Player character asset
+The current player model is the Tripo-generated GLB supplied for this project.
 
-Place the downloaded file at `assets/boy_delivery_worker.glb`. The player script loads it automatically. Until the asset is copied into that path, the in-engine character blockout remains as fallback.
+- File: `assets/boy_delivery_worker.glb`
+- Format: GLB
+- Current GitHub file size: about 9.2 MB
+- The player controller attempts to load this file automatically.
+- If the file is missing or fails to load, the temporary blockout character is used instead.
+
+The model's exact scale, forward axis, skeleton, and animation clips still need to be checked in the Godot import/runtime view. Do not assume that a walk animation is included.
 
 ## Run
 Open this folder in Godot 4 and run `scenes/main.tscn`.
@@ -28,3 +30,9 @@ Open this folder in Godot 4 and run `scenes/main.tscn`.
 - Mobile joystick: move
 - Drag right side of screen: orbit camera
 - Desktop: hold right mouse button and drag to orbit camera
+
+## Next validation
+1. Confirm the GLB imports without errors in Godot.
+2. Check character height, ground contact, facing direction and material appearance.
+3. Check the mirror view and camera framing.
+4. Inspect whether the GLB contains a usable skeleton and animation clips before wiring character animation.
