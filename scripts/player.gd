@@ -94,13 +94,18 @@ func _physics_process(delta: float) -> void:
 func _setup_character_animations() -> void:
 	animation_player = _find_animation_player(character_visual)
 	if animation_player == null:
+		push_warning("Player GLB has no AnimationPlayer; a real walk cycle cannot be played.")
 		return
-	for clip_name in animation_player.get_animation_list():
+	var available_clips := animation_player.get_animation_list()
+	print("Player GLB animation clips: ", available_clips)
+	for clip_name in available_clips:
 		var clip_lower := clip_name.to_lower()
 		if walk_animation.is_empty() and (clip_lower.contains("walk") or clip_lower.contains("locomotion")):
 			walk_animation = clip_name
 		if idle_animation.is_empty() and (clip_lower.contains("idle") or clip_lower.contains("stand")):
 			idle_animation = clip_name
+	if walk_animation.is_empty():
+		push_warning("No walk/locomotion clip found in player GLB. Add or rename a walk animation to enable foot movement.")
 
 
 func _find_animation_player(node: Node) -> AnimationPlayer:
