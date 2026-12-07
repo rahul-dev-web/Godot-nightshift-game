@@ -31,8 +31,16 @@ Open this folder in Godot 4 and run `scenes/main.tscn`.
 - Drag right side of screen: orbit camera
 - Desktop: hold right mouse button and drag to orbit camera
 
+## Recent controller / room pass
+- Reduced movement speed and acceleration for a slower walking pace.
+- Added a joystick deadzone and progressive analog response curve for finer control near the stick centre.
+- The player controller now searches the imported GLB for an AnimationPlayer and clips named with walk / locomotion and idle / stand, then plays the matching clips while moving / stopped.
+- Expanded the room with procedural floor boards, wall panelling, curtains, bed and desk accessories, wall art, and door / wardrobe details.
+- The mirror viewport now includes room geometry as well as the character, while excluding the mirror surface, frame, and left-wall mesh to avoid recursion / wall occlusion.
+
 ## Next validation
-1. Confirm the GLB imports without errors in Godot.
-2. Check character height, ground contact, facing direction and material appearance.
-3. Check the mirror view and camera framing.
-4. Inspect whether the GLB contains a usable skeleton and animation clips before wiring character animation.
+1. Import the latest main ZIP in Godot and confirm there are no GDScript or GLB import errors.
+2. Check whether the GLB actually contains a walk / locomotion clip with a usable rig. Automatic clip detection cannot create a walk animation if the GLB has no animation data or uses an unrecognised clip name.
+3. Check character scale, facing direction, foot contact, and animation transitions in the running scene.
+4. Check that the mirror shows the surrounding room and does not show a black / recursive image.
+5. Check mobile frame rate and adjust mirror viewport resolution / detail density if required.
