@@ -76,6 +76,11 @@ func _build_room() -> void:
 	_box("Floor", Vector3(0, -0.12, 0), Vector3(5.2, 0.24, 4.2), Color("#40352f"), true, 0.88)
 	_box("BackWall", Vector3(0, 1.4, -2.05), Vector3(5.2, 2.8, 0.16), Color("#8d8274"), true, 0.94)
 	_box("LeftWall", Vector3(-2.55, 1.4, 0), Vector3(0.16, 2.8, 4.2), Color("#6c7778"), true, 0.92)
+	# The mirror camera sits behind this wall; hide only this mesh from that viewport.
+	# The main gameplay camera still sees layer 4 by default.
+	var left_wall_visual := get_node_or_null("LeftWall") as VisualInstance3D
+	if left_wall_visual:
+		left_wall_visual.layers = 4
 	_box("RightWall", Vector3(2.55, 1.4, 0), Vector3(0.16, 2.8, 4.2), Color("#6c7778"), true, 0.92)
 	_box("Ceiling", Vector3(0, 2.83, 0), Vector3(5.2, 0.12, 4.2), Color("#333a42"), false, 0.95)
 
