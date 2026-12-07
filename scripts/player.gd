@@ -1,8 +1,10 @@
 extends CharacterBody3D
 
-const SPEED := 3.2
-const ACCELERATION := 15.0
-const DECELERATION := 18.0
+const SPEED := 2.0
+const ACCELERATION := 7.5
+const DECELERATION := 11.0
+const INPUT_DEADZONE := 0.12
+const INPUT_RESPONSE := 1.55
 const GRAVITY := 18.0
 
 var joystick: Control
@@ -11,6 +13,9 @@ var visual_root: Node3D
 var character_visual: Node3D
 var walk_phase := 0.0
 var start_y := 0.0
+var animation_player: AnimationPlayer
+var walk_animation := ""
+var idle_animation := ""
 
 func _ready() -> void:
 	name = "BoyCharacter"
@@ -39,6 +44,7 @@ func _ready() -> void:
 	else:
 		_build_temporary_visual()
 	_set_visual_layer(visual_root)
+	_setup_character_animations()
 
 func _physics_process(delta: float) -> void:
 	var input_dir := Vector2(
@@ -50,6 +56,14 @@ func _physics_process(delta: float) -> void:
 		if touch_dir.length() > input_dir.length():
 			input_dir = touch_dir
 	input_dir = input_dir.limit_length(1.0)
+	# Analog joystick: ignore tiny accidental movement, then use a soft response curve.
+	# This gives precise slow movement near the centre instead of full-speed bursts.
+	var input_strength := input_dir.length()
+	if input_strength <= INPUT_DEADZONE:
+		input_dir = Vector2.ZERO
+	else:
+		var shaped_strength := pow(inverse_lerp(INPUT_DEADZONE, 1.0, input_strength), INPUT_RESPONSE)
+		input_dir = input_dir.normalized() * shaped_strength
 
 	var forward := Vector3(-sin(camera_yaw), 0.0, -cos(camera_yaw))
 	var right := Vector3(cos(camera_yaw), 0.0, -sin(camera_yaw))
@@ -67,13 +81,51 @@ func _physics_process(delta: float) -> void:
 		velocity.y = 0.0
 	move_and_slide()
 
-	if move_dir.length() > 0.08:
+	var is_moving := move_dir.length() > 0.08 and is_on_floor()
+	if is_moving:
 		var target_yaw := atan2(-move_dir.x, -move_dir.z) + PI
-		visual_root.rotation.y = lerp_angle(visual_root.rotation.y, target_yaw, 1.0 - exp(-12.0 * delta))
-		walk_phase += delta * 9.0
-		visual_root.position.y = sin(walk_phase * 2.0) * 0.025
+		visual_root.rotation.y = lerp_angle(visual_root.rotation.y, target_yaw, 1.0 - exp(-10.0 * delta))
+		walk_phase += delta * 8.0
+		visual_root.position.y = sin(walk_phase * 2.0) * 0.009
 	else:
-		visual_root.position.y = move_toward(visual_root.position.y, 0.0, delta * 0.12)
+		visual_root.position.y = move_toward(visual_root.position.y, 0.0, delta * 0.10)
+	_update_walk_animation(is_moving)
+
+func _setup_character_animations() -> void:
+	animation_player = _find_animation_player(character_visual)
+	if animation_player == null:
+		return
+	for clip_name in animation_player.get_animation_list():
+		var clip_lower := clip_name.to_lower()
+		if walk_animation.is_empty() and (clip_lower.contains("walk") or clip_lower.contains("locomotion")):
+			walk_animation = clip_name
+		if idle_animation.is_empty() and (clip_lower.contains("idle") or clip_lower.contains("stand")):
+			idle_animation = clip_name
+
+
+func _find_animation_player(node: Node) -> AnimationPlayer:
+	if node is AnimationPlayer:
+		return node as AnimationPlayer
+	for child in node.get_children():
+		var found := _find_animation_player(child)
+		if found != null:
+			return found
+	return null
+
+
+func _update_walk_animation(is_moving: bool) -> void:
+	if animation_player == null:
+		return
+	if is_moving and not walk_animation.is_empty():
+		if animation_player.current_animation != walk_animation or not animation_player.is_playing():
+			animation_player.play(walk_animation, 0.18)
+	elif not idle_animation.is_empty():
+		if animation_player.current_animation != idle_animation or not animation_player.is_playing():
+			animation_player.play(idle_animation, 0.18)
+	elif not walk_animation.is_empty() and animation_player.current_animation == walk_animation:
+		# No idle clip was supplied: stop and return to the imported rest pose.
+		animation_player.stop()
+
 
 func _build_temporary_visual() -> void:
 	var jacket := _material(Color("#263b4a"), 0.78)
